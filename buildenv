@@ -1,4 +1,4 @@
-# bump: mio-version /MIO_VERSION="(.*)"/ https://github.com/|*
+# bump: mio-version /MIO_VERSION="(.*)"/ https://github.com/tokio-rs/mio.git|*
 MIO_VERSION="1.2.5"
 
 #
