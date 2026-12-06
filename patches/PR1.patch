@@ -1,0 +1,152 @@
+diff --git a/src/poll.rs b/src/poll.rs
+index 7dc0237..a0e3bd3 100644
+--- a/src/poll.rs
++++ b/src/poll.rs
+@@ -2,6 +2,7 @@
+     unix,
+     not(mio_unsupported_force_poll_poll),
+     not(any(
++        target_os = "zos",
+         target_os = "aix",
+         target_os = "espidf",
+         target_os = "nuttx",
+@@ -12,7 +13,8 @@
+         target_os = "nto",
+         target_os = "vita",
+         target_os = "cygwin",
+-        target_os = "horizon"
++        target_os = "horizon",
++        target_os = "zos"
+     )),
+ ))]
+ use std::os::fd::{AsFd, AsRawFd, BorrowedFd, RawFd};
+@@ -454,7 +456,8 @@ impl Poll {
+         target_os = "nto",
+         target_os = "vita",
+         target_os = "cygwin",
+-        target_os = "horizon"
++        target_os = "horizon",
++        target_os = "zos"
+     )),
+ ))]
+ impl AsRawFd for Poll {
+@@ -758,7 +761,8 @@ impl fmt::Debug for Registry {
+         target_os = "nto",
+         target_os = "vita",
+         target_os = "cygwin",
+-        target_os = "horizon"
++        target_os = "horizon",
++        target_os = "zos"
+     )),
+ ))]
+ impl AsFd for Registry {
+@@ -781,7 +785,8 @@ impl AsFd for Registry {
+         target_os = "nto",
+         target_os = "vita",
+         target_os = "cygwin",
+-        target_os = "horizon"
++        target_os = "horizon",
++        target_os = "zos"
+     )),
+ ))]
+ impl AsRawFd for Registry {
+diff --git a/src/sys/unix/mod.rs b/src/sys/unix/mod.rs
+index c5b9cb0..e7f3a4d 100644
+--- a/src/sys/unix/mod.rs
++++ b/src/sys/unix/mod.rs
+@@ -45,6 +45,7 @@ cfg_os_poll! {
+     ), path = "selector/event_ports.rs")]
+     #[cfg_attr(any(
+         mio_unsupported_force_poll_poll,
++        target_os = "zos",
+         target_os = "aix",
+         target_os = "espidf",
+         target_os = "nuttx",
+@@ -107,6 +108,7 @@ cfg_os_poll! {
+                 target_os = "watchos",
+             ),
+         ),
++        target_os = "zos",
+         target_os = "aix",
+         target_os = "emscripten",
+         target_os = "haiku",
+@@ -158,6 +160,7 @@ cfg_os_poll! {
+                 ),
+             ),
+             // NOTE: also add to the list for the `pipe` module below.
++            target_os = "zos",
+             target_os = "aix",
+             target_os = "dragonfly",
+             target_os = "emscripten",
+diff --git a/src/sys/unix/net.rs b/src/sys/unix/net.rs
+index 4ce6d40..bf4d9d6 100644
+--- a/src/sys/unix/net.rs
++++ b/src/sys/unix/net.rs
+@@ -137,6 +137,7 @@ pub(crate) fn socket_addr(addr: &SocketAddr) -> (SocketAddrCRepr, libc::socklen_
+                     target_os = "vita",
+                     target_os = "hermit",
+                     target_os = "nto",
++                    target_os = "zos",
+                 ))]
+                 sin_len: 0,
+                 #[cfg(target_os = "vita")]
+@@ -173,6 +174,7 @@ pub(crate) fn socket_addr(addr: &SocketAddr) -> (SocketAddrCRepr, libc::socklen_
+                     target_os = "vita",
+                     target_os = "nto",
+                     target_os = "hermit",
++                    target_os = "zos",
+                 ))]
+                 sin6_len: 0,
+                 #[cfg(target_os = "vita")]
+diff --git a/src/sys/unix/tcp.rs b/src/sys/unix/tcp.rs
+index fcd7923..d1d2077 100644
+--- a/src/sys/unix/tcp.rs
++++ b/src/sys/unix/tcp.rs
+@@ -106,6 +106,7 @@ pub(crate) fn accept(listener: &net::TcpListener) -> io::Result<(net::TcpStream,
+         target_os = "nto",
+         target_os = "wasi",
+         target_os = "horizon",
++        target_os = "zos",
+         all(target_arch = "x86", target_os = "android"),
+     ))]
+     let stream = {
+@@ -127,6 +128,7 @@ pub(crate) fn accept(listener: &net::TcpListener) -> io::Result<(net::TcpStream,
+             // See https://github.com/tokio-rs/mio/issues/1450
+             #[cfg(any(
+                 all(target_arch = "x86", target_os = "android"),
++                target_os = "zos",
+                 target_os = "aix",
+                 target_os = "emscripten",
+                 target_os = "espidf",
+diff --git a/src/sys/unix/uds/listener.rs b/src/sys/unix/uds/listener.rs
+index 4da45e4..6520af1 100644
+--- a/src/sys/unix/uds/listener.rs
++++ b/src/sys/unix/uds/listener.rs
+@@ -63,6 +63,7 @@ pub(crate) fn accept(listener: &net::UnixListener) -> io::Result<(UnixStream, So
+     let mut socklen = mem::size_of_val(&sockaddr) as libc::socklen_t;
+ 
+     #[cfg(not(any(
++        target_os = "zos",
+         target_os = "aix",
+         target_os = "emscripten",
+         target_os = "haiku",
+@@ -94,6 +95,7 @@ pub(crate) fn accept(listener: &net::UnixListener) -> io::Result<(UnixStream, So
+ 
+     // Emscripten's `accept4(2)` ignores its flags argument.
+     #[cfg(any(
++        target_os = "zos",
+         target_os = "aix",
+         target_os = "emscripten",
+         target_os = "haiku",
+diff --git a/src/sys/unix/uds/mod.rs b/src/sys/unix/uds/mod.rs
+index 309bafe..f44b202 100644
+--- a/src/sys/unix/uds/mod.rs
++++ b/src/sys/unix/uds/mod.rs
+@@ -102,6 +102,7 @@ where
+         target_os = "espidf",
+         target_os = "vita",
+         target_os = "horizon",
++        target_os = "zos",
+     )))]
+     let flags = flags | libc::SOCK_NONBLOCK | libc::SOCK_CLOEXEC;
+ 
