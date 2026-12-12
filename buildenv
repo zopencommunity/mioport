@@ -1,5 +1,5 @@
 # bump: mio-version /MIO_VERSION="(.*)"/ https://github.com/tokio-rs/mio.git|*
-MIO_VERSION="1.2.5"
+MIO_VERSION="1.2.6"
 
 #
 # --- mio: z/OS-patched Rust crate source port (LOP cross-compile verified) ---
