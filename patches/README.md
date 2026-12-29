@@ -20,3 +20,13 @@ cross rustc (Rust LOP->z/OS flow):
 Verified: cargo build for target s390x-ibm-zos with IBM cross rustc
 (GSA rustcross v186, 260610) - see the port buildenv (pure-mode
 cross-compile verification via the zopen Rust cross framework).
+
+## PR1.patch (regenerated 2026-12-28)
+Adds two runtime-critical z/OS cfg fixes:
+1. `pipe::new_raw`: z/OS added to the libc::pipe + fcntl fallback list
+   (was in neither cfg list -> fds stayed [-1,-1] -> `fd != -1` panic at
+   runtime init).
+2. `new_socket`: z/OS added to the O_NONBLOCK fcntl fallback list
+   (sockets were created blocking).
+Required together with the rustlibc poll-constant fix for working async
+networking on z/OS.
